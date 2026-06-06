@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marquei — Gestão para Salões de Beleza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000000;
+    --white: #ffffff;
+    --off-white: #f5f4f0;
+    --gray-100: #e8e6e0;
+    --gray-200: #c8c5bc;
+    --gray-400: #888680;
+    --gray-600: #444240;
+    --gray-800: #1a1918;
+    --gray-900: #0d0c0b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* TYPOGRAPHY */
+  .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+  h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; line-height: 1.05; }
+  h1 { font-size: clamp(3.2rem, 8vw, 7.5rem); letter-spacing: -0.02em; }
+  h2 { font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -0.02em; }
+  h3 { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+  p { line-height: 1.65; font-weight: 300; color: var(--gray-200); }
+
+  /* LAYOUT */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+  section { position: relative; }
+
+  /* DIVIDER */
+  .divider { width: 1px; height: 80px; background: linear-gradient(to bottom, transparent, var(--gray-600), transparent); margin: 0 auto; }
+
+  /* BUTTONS */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--white); color: var(--black);
+    padding: 1rem 2.5rem; font-size: 0.9rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: all 0.3s ease; position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gray-200);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+    z-index: 0;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: var(--white);
+    padding: 1rem 2.5rem; font-size: 0.9rem; font-weight: 400;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 1px solid rgba(255,255,255,0.3); cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.05); }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 1.5rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 1rem 2rem;
+  }
+  .nav-logo svg { height: 28px; width: auto; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { color: var(--gray-200); text-decoration: none; font-size: 0.85rem; font-weight: 400; letter-spacing: 0.05em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { display: flex; gap: 1rem; }
+
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta .btn-outline { display: none; }
+    nav { padding: 1.2rem 1.5rem; }
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 2rem 6rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(255,255,255,0.04) 0%, transparent 70%);
+  }
+  .hero-lines {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .hero-lines::before {
+    content: '';
+    position: absolute; top: -50%; right: -10%; width: 1px; height: 200%;
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.08), transparent);
+    transform: rotate(15deg);
+  }
+  .hero-lines::after {
+    content: '';
+    position: absolute; top: -50%; right: 15%; width: 1px; height: 200%;
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.04), transparent);
+    transform: rotate(15deg);
+  }
+
+  .hero-inner {
+    max-width: 1280px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .hero-tag {
+    display: inline-block; border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.4rem 1rem; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--gray-200); margin-bottom: 2rem;
+  }
+  .hero-headline { margin-bottom: 1.5rem; }
+  .hero-headline em { font-style: italic; color: var(--gray-400); }
+  .hero-sub {
+    font-size: 1.05rem; line-height: 1.7; color: var(--gray-400);
+    max-width: 480px; margin-bottom: 3rem; font-weight: 300;
+  }
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-metrics {
+    display: flex; gap: 2.5rem; margin-top: 4rem; padding-top: 3rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .metric-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 500;
+    line-height: 1; color: var(--white);
+  }
+  .metric-label { font-size: 0.78rem; color: var(--gray-400); margin-top: 0.3rem; letter-spacing: 0.03em; }
+
+  /* HERO PHONE MOCKUP */
+  .hero-visual { position: relative; display: flex; justify-content: center; align-items: center; }
+  .phone-frame {
+    width: 280px; background: var(--gray-900);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 32px; padding: 1rem;
+    box-shadow: 0 60px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+    position: relative;
+  }
+  .phone-notch {
+    width: 80px; height: 22px; background: var(--black);
+    border-radius: 0 0 12px 12px; margin: 0 auto 0.8rem;
+  }
+  .phone-header {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 1rem;
+  }
+  .phone-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600; color: var(--gray-200);
+  }
+  .phone-contact { font-size: 0.75rem; font-weight: 500; color: var(--white); }
+  .phone-status { font-size: 0.62rem; color: var(--gray-400); }
+  .phone-chat { display: flex; flex-direction: column; gap: 0.6rem; padding: 0 0.5rem; min-height: 360px; }
+
+  .bubble {
+    max-width: 85%; padding: 0.6rem 0.9rem; border-radius: 12px;
+    font-size: 0.72rem; line-height: 1.5; opacity: 0;
+    animation: bubbleIn 0.4s ease forwards;
+  }
+  .bubble.them {
+    background: rgba(255,255,255,0.08); color: var(--gray-100); border-radius: 4px 12px 12px 12px;
+    align-self: flex-start;
+  }
+  .bubble.me {
+    background: rgba(255,255,255,0.9); color: var(--black); border-radius: 12px 4px 12px 12px;
+    align-self: flex-end;
+  }
+  .bubble.system {
+    background: rgba(255,255,255,0.04); color: var(--gray-400); border-radius: 8px;
+    align-self: center; font-size: 0.65rem; text-align: center; font-style: italic;
+  }
+  .bubble-time { font-size: 0.58rem; color: var(--gray-400); margin-top: 0.2rem; text-align: right; }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .bubble:nth-child(1) { animation-delay: 0.3s; }
+  .bubble:nth-child(2) { animation-delay: 1.0s; }
+  .bubble:nth-child(3) { animation-delay: 1.8s; }
+  .bubble:nth-child(4) { animation-delay: 2.6s; }
+  .bubble:nth-child(5) { animation-delay: 3.4s; }
+  .bubble:nth-child(6) { animation-delay: 4.2s; }
+  .bubble:nth-child(7) { animation-delay: 5.0s; }
+
+  .phone-input-bar {
+    display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;
+    padding: 0.5rem 0.7rem; background: rgba(255,255,255,0.05);
+    border-radius: 20px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .phone-input-bar span { font-size: 0.65rem; color: var(--gray-400); flex: 1; }
+
+  .hero-float {
+    position: absolute; background: var(--gray-800); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 0.8rem 1.2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .hero-float.top-right { top: -20px; right: -30px; }
+  .hero-float.bottom-left { bottom: 20px; left: -40px; }
+  .float-num { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; }
+  .float-label { font-size: 0.68rem; color: var(--gray-400); }
+  .float-dot { width: 6px; height: 6px; background: var(--white); border-radius: 50%; display: inline-block; margin-right: 0.4rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-visual { display: none; }
+  }
+
+  /* ===== PROBLEMA ===== */
+  #problema {
+    padding: 8rem 2rem;
+    background: var(--white); color: var(--black);
+  }
+  #problema h2 { color: var(--black); }
+  #problema .section-label { color: var(--gray-600); }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 4rem; }
+  .problem-item {
+    padding: 2.5rem 3rem; border-top: 1px solid var(--gray-100);
+    border-right: 1px solid var(--gray-100);
+    transition: background 0.3s ease;
+  }
+  .problem-item:nth-child(even) { border-right: none; }
+  .problem-item:hover { background: var(--off-white); }
+  .problem-num { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300; color: var(--gray-100); line-height: 1; margin-bottom: 1rem; }
+  .problem-text { font-size: 1.05rem; font-weight: 400; color: var(--gray-800); line-height: 1.5; }
+  .problem-sub { font-size: 0.85rem; color: var(--gray-400); margin-top: 0.5rem; font-weight: 300; }
+
+  @media (max-width: 640px) {
+    .problem-grid { grid-template-columns: 1fr; }
+    .problem-item { border-right: none; }
+  }
+
+  /* ===== SECTION LABEL ===== */
+  .section-label {
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gray-400); display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-label::before { content: ''; flex: 0 0 32px; height: 1px; background: currentColor; }
+
+  /* ===== JORNADA ===== */
+  #jornada { padding: 8rem 2rem; background: var(--black); }
+  .jornada-intro { max-width: 700px; margin-bottom: 5rem; }
+  .jornada-intro h2 span { color: var(--gray-600); }
+
+  .jornada-steps { position: relative; }
+  .jornada-line {
+    position: absolute; left: 52px; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+  }
+
+  .step {
+    display: grid; grid-template-columns: 104px 1fr;
+    gap: 2rem; padding: 2.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .step.active { opacity: 1; transform: translateX(0); }
+
+  .step-num-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+  .step-num {
+    width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 500;
+    color: var(--gray-400); position: relative; z-index: 1; background: var(--black);
+    transition: all 0.4s ease;
+  }
+  .step.active .step-num { border-color: var(--white); color: var(--white); background: var(--black); }
+  .step-icon { font-size: 0.8rem; color: var(--gray-600); }
+
+  .step-body { padding-bottom: 1.5rem; }
+  .step-tag {
+    font-size: 0.68rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gray-600); margin-bottom: 0.6rem;
+  }
+  .step-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 500; margin-bottom: 0.8rem; color: var(--white); }
+  .step-desc { font-size: 0.9rem; color: var(--gray-400); line-height: 1.65; max-width: 520px; }
+
+  /* WhatsApp bubble in step */
+  .step-bubble {
+    display: inline-flex; flex-direction: column; margin-top: 1rem;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px 12px 12px 12px; padding: 0.7rem 1rem;
+    max-width: 340px; font-size: 0.8rem; color: var(--gray-100); line-height: 1.5;
+  }
+  .step-bubble.outgoing {
+    background: rgba(255,255,255,0.88); color: var(--black);
+    border-radius: 12px 4px 12px 12px; align-self: flex-end;
+  }
+  .step-bubble-wrap { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .auto-tag {
+    display: inline-block; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 3px;
+    padding: 0.2rem 0.6rem; font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-400);
+    margin-top: 0.6rem;
+  }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 60px 1fr; gap: 1rem; }
+    .jornada-line { left: 30px; }
+  }
+
+  /* ===== MÓDULOS ===== */
+  #modulos { padding: 8rem 2rem; background: var(--gray-900); }
+  .modulos-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px; background: rgba(255,255,255,0.08); margin-top: 4rem;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .modulo-card {
+    background: var(--gray-900); padding: 2.5rem 2rem;
+    transition: background 0.3s ease;
+    cursor: default;
+  }
+  .modulo-card:hover { background: rgba(255,255,255,0.04); }
+  .modulo-icon { font-size: 1.5rem; margin-bottom: 1.2rem; }
+  .modulo-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 500; margin-bottom: 0.6rem; color: var(--white); }
+  .modulo-desc { font-size: 0.83rem; color: var(--gray-400); line-height: 1.6; }
+
+  /* ===== DIFERENCIAIS ===== */
+  #diferenciais { padding: 8rem 2rem; background: var(--white); color: var(--black); }
+  #diferenciais h2, #diferenciais .section-label { color: var(--black); }
+  #diferenciais .section-label { color: var(--gray-600); }
+  .dif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 5rem; align-items: start; }
+  .dif-list { display: flex; flex-direction: column; gap: 0; }
+  .dif-item {
+    display: flex; align-items: flex-start; gap: 1.5rem;
+    padding: 1.8rem 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .dif-arrow { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--gray-400); flex-shrink: 0; margin-top: -4px; }
+  .dif-text { font-size: 0.95rem; color: var(--gray-800); line-height: 1.5; font-weight: 400; }
+
+  .dif-visual {
+    background: var(--black); padding: 3rem;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .dif-stat {
+    display: flex; flex-direction: column;
+    padding: 1.5rem 2rem; border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02);
+  }
+  .dif-stat-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 500; color: var(--white); line-height: 1; }
+  .dif-stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 0.4rem; }
+
+  @media (max-width: 768px) {
+    .dif-grid { grid-template-columns: 1fr; }
+    .dif-visual { display: none; }
+  }
+
+  /* ===== PROVA SOCIAL ===== */
+  #prova { padding: 8rem 2rem; background: var(--black); }
+  .testimonials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,0.06); margin-top: 4rem; }
+  .testimonial {
+    background: var(--black); padding: 2.5rem 2rem;
+    transition: background 0.3s ease;
+  }
+  .testimonial:hover { background: rgba(255,255,255,0.03); }
+  .test-quote {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-style: italic;
+    font-weight: 400; color: var(--gray-200); line-height: 1.6; margin-bottom: 1.5rem;
+  }
+  .test-author { font-size: 0.8rem; color: var(--gray-600); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+  .test-salon { font-size: 0.75rem; color: var(--gray-600); }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: rgba(255,255,255,0.06); margin-top: 1px;
+  }
+  .stat-box { background: var(--black); padding: 2.5rem 2rem; }
+  .stat-big { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 500; line-height: 1; color: var(--white); }
+  .stat-desc { font-size: 0.8rem; color: var(--gray-400); margin-top: 0.5rem; line-height: 1.5; }
+
+  @media (max-width: 768px) {
+    .testimonials { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ===== PLANOS ===== */
+  #planos { padding: 8rem 2rem; background: var(--gray-900); }
+  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,0.08); margin-top: 4rem; border: 1px solid rgba(255,255,255,0.08); }
+  .plan-card {
+    background: var(--gray-900); padding: 3rem 2.5rem;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .plan-card.featured { background: var(--white); }
+  .plan-featured-tag {
+    position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+    background: var(--white); color: var(--black);
+    padding: 0.3rem 1.2rem; font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .plan-card.featured .plan-featured-tag { background: var(--black); color: var(--white); }
+  .plan-name { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 500; margin-bottom: 0.5rem; }
+  .plan-card:not(.featured) .plan-name { color: var(--white); }
+  .plan-card.featured .plan-name { color: var(--black); }
+  .plan-price { font-size: 0.85rem; margin-bottom: 2rem; }
+  .plan-card:not(.featured) .plan-price { color: var(--gray-400); }
+  .plan-card.featured .plan-price { color: var(--gray-800); }
+  .plan-price strong { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 500; color: inherit; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2.5rem; flex: 1; }
+  .plan-features li { font-size: 0.85rem; display: flex; align-items: flex-start; gap: 0.6rem; }
+  .plan-card:not(.featured) .plan-features li { color: var(--gray-200); }
+  .plan-card.featured .plan-features li { color: var(--gray-800); }
+  .plan-features li::before { content: '—'; opacity: 0.4; flex-shrink: 0; }
+  .plan-cta {
+    display: block; text-align: center;
+    padding: 1rem; font-size: 0.82rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+    transition: all 0.3s ease; cursor: pointer;
+  }
+  .plan-card:not(.featured) .plan-cta {
+    border: 1px solid rgba(255,255,255,0.2); color: var(--white);
+  }
+  .plan-card:not(.featured) .plan-cta:hover { border-color: var(--white); background: rgba(255,255,255,0.05); }
+  .plan-card.featured .plan-cta { background: var(--black); color: var(--white); }
+  .plan-card.featured .plan-cta:hover { background: var(--gray-800); }
+
+  @media (max-width: 768px) {
+    .plans-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== FAQ ===== */
+  #faq { padding: 8rem 2rem; background: var(--black); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 4rem; }
+  .faq-item { padding: 2rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; }
+  .faq-item:nth-child(odd) { padding-right: 4rem; border-right: 1px solid rgba(255,255,255,0.06); }
+  .faq-item:nth-child(even) { padding-left: 4rem; }
+  .faq-q {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 500;
+    color: var(--white); margin-bottom: 0.8rem; line-height: 1.4;
+  }
+  .faq-a { font-size: 0.85rem; color: var(--gray-400); line-height: 1.65; display: none; }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .faq-q { color: var(--gray-300); }
+  .faq-toggle { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--gray-600); float: right; transition: transform 0.3s ease; margin-top: -4px; }
+  .faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+  @media (max-width: 640px) {
+    .faq-grid { grid-template-columns: 1fr; }
+    .faq-item:nth-child(odd) { padding-right: 0; border-right: none; }
+    .faq-item:nth-child(even) { padding-left: 0; }
+  }
+
+  /* ===== CTA FINAL ===== */
+  #cta-final {
+    padding: 10rem 2rem;
+    background: var(--white); color: var(--black);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  #cta-final::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 50% 70% at 50% 50%, rgba(0,0,0,0.04) 0%, transparent 70%);
+  }
+  .cta-final-inner { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+  #cta-final h2 { color: var(--black); font-size: clamp(2.5rem, 6vw, 5.5rem); margin-bottom: 1.5rem; }
+  #cta-final p { font-size: 1.05rem; color: var(--gray-600); margin-bottom: 3rem; }
+  .cta-final-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary-dark {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--black); color: var(--white);
+    padding: 1rem 2.5rem; font-size: 0.9rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 1px solid var(--black); cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-primary-dark:hover { background: var(--gray-800); }
+  .btn-outline-dark {
+    display: inline-flex; align-items: center;
+    background: transparent; color: var(--black);
+    padding: 1rem 2.5rem; font-size: 0.9rem; font-weight: 400;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: 1px solid rgba(0,0,0,0.3); cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-dark:hover { border-color: var(--black); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--black); border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 4rem 2rem 3rem;
+  }
+  .footer-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem;
+  }
+  .footer-logo { margin-bottom: 1rem; }
+  .footer-logo svg { height: 22px; }
+  .footer-tagline { font-size: 0.82rem; color: var(--gray-600); line-height: 1.6; max-width: 240px; }
+  .footer-col h4 { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray-600); margin-bottom: 1.2rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .footer-col a { font-size: 0.83rem; color: var(--gray-400); text-decoration: none; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    max-width: 1280px; margin: 3rem auto 0;
+    padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.04);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy { font-size: 0.75rem; color: var(--gray-600); }
+  .footer-social { display: flex; gap: 1.5rem; }
+  .footer-social a { font-size: 0.75rem; color: var(--gray-600); text-decoration: none; letter-spacing: 0.05em; transition: color 0.2s; }
+  .footer-social a:hover { color: var(--white); }
+
+  @media (max-width: 768px) {
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 480px) {
+    .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  /* ===== MOBILE NAV MENU ===== */
+  .mobile-menu-btn {
+    display: none; background: none; border: none; cursor: pointer;
+    color: var(--white); font-size: 1.2rem;
+  }
+  @media (max-width: 768px) {
+    .mobile-menu-btn { display: block; }
+  }
+
+  /* SCROLL indicator */
+  .scroll-line {
+    position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .scroll-line span { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray-600); }
+  .scroll-line-bar {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    animation: scrollBar 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollBar {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <svg width="286" height="69" viewBox="0 0 286 69" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:28px;width:auto;">
+      <path d="M30.7744 0C30.8293 5.8688 34.257 10.9912 39.1963 13.4111C39.677 13.6466 40.2108 13.748 40.7461 13.748H50.4307C51.5351 13.748 52.4305 12.8525 52.4307 11.748V10.3105C52.4308 9.6781 52.9411 9.16526 53.5703 9.16504C54.1997 9.16504 54.7108 9.67796 54.7109 10.3105V11.748C54.7111 12.8525 55.6173 13.7253 56.6953 13.9658C60.7768 14.8765 63.8291 18.5365 63.8291 22.9131V59.5732C63.8291 64.6349 59.7466 68.739 54.7109 68.7393H18.2373C13.2014 68.7393 9.11816 64.635 9.11816 59.5732V42.25C9.11816 41.6174 8.97963 40.9859 8.6416 40.4512C6.81579 37.5627 3.62463 35.6157 0 35.5146C3.62139 35.5146 6.81125 33.6266 8.63672 30.7686C8.97887 30.2329 9.11814 29.5985 9.11816 28.9629V22.9131C9.11816 17.8513 13.2014 13.748 18.2373 13.748H20.8594C21.3912 13.748 21.9211 13.6475 22.3994 13.415C27.265 11.0497 30.654 6.08703 30.7686 0.298828L30.7744 0ZM194.053 25.543C195.586 25.543 197.043 25.7733 198.424 26.2334C199.804 26.6935 201.051 27.3449 202.163 28.1885C203.275 28.9937 204.234 29.9525 205.039 31.0645C205.296 31.419 205.526 31.7851 205.736 32.1592L205.906 27.5859C205.935 26.7988 206.582 26.1759 207.37 26.1758C208.179 26.1758 208.835 26.8318 208.835 27.6406V67.3008C208.835 68.0949 208.191 68.7393 207.396 68.7393C206.603 68.739 205.959 68.0948 205.959 67.3008V49.5801C205.695 50.0945 205.39 50.5958 205.039 51.0811C204.234 52.1931 203.275 53.1711 202.163 54.0146C201.051 54.8582 199.804 55.5096 198.424 55.9697C197.043 56.4298 195.586 56.6602 194.053 56.6602C191.33 56.6601 188.895 55.9894 186.748 54.6475C184.601 53.3054 182.894 51.4641 181.629 49.125C180.402 46.786 179.788 44.1207 179.788 41.1299C179.788 38.1009 180.421 35.417 181.687 33.0781C182.99 30.7391 184.716 28.8987 186.863 27.5566C189.011 26.2146 191.407 25.543 194.053 25.543ZM18.2373 16.0391C14.4603 16.0391 11.3984 19.1167 11.3984 22.9131V28.8955C11.3985 29.5271 11.5359 30.1573 11.873 30.6914C13.6973 33.581 16.8891 35.5146 20.5166 35.5146L20.3301 35.5205C16.7686 35.619 13.6647 37.5174 11.876 40.3379C11.537 40.8725 11.3985 41.5037 11.3984 42.1367V59.5732C11.3984 63.3696 14.4603 66.4473 18.2373 66.4473H54.7109C58.4877 66.447 61.5498 63.3695 61.5498 59.5732V22.9131C61.5498 19.1169 58.4877 16.0393 54.7109 16.0391H40.8027C40.2742 16.0391 39.7476 16.1377 39.2715 16.3672C34.2797 18.7733 30.8312 23.8771 30.7744 29.7871C30.6541 23.8618 27.1094 18.7665 22.0625 16.3623C21.5887 16.1366 21.0658 16.0391 20.541 16.0391H18.2373ZM140.579 25.543C142.113 25.543 143.571 25.7733 144.951 26.2334C146.331 26.6935 147.578 27.345 148.689 28.1885C149.801 28.9937 150.76 29.9525 151.565 31.0645C151.801 31.3894 152.014 31.7241 152.21 32.0654L152.378 27.5293C152.406 26.7738 153.027 26.1758 153.783 26.1758C154.56 26.1759 155.188 26.8056 155.188 27.582V54.6475C155.188 55.4414 154.545 56.085 153.751 56.085C152.957 56.085 152.314 55.4414 152.313 54.6475V49.9033C152.091 50.3046 151.843 50.698 151.565 51.0811C150.76 52.1931 149.801 53.1711 148.689 54.0146C147.578 54.8581 146.331 55.5096 144.951 55.9697C143.571 56.4299 142.113 56.6602 140.579 56.6602C137.857 56.6601 135.422 55.9895 133.274 54.6475C131.127 53.3054 129.421 51.4641 128.155 49.125C126.928 46.786 126.315 44.1206 126.315 41.1299C126.315 38.1009 126.948 35.417 128.213 33.0781C129.517 30.7392 131.242 28.8987 133.39 27.5566C135.537 26.2146 137.933 25.543 140.579 25.543ZM239.628 26.1758C240.422 26.176 241.065 26.8195 241.065 27.6133V54.6729C241.065 55.4526 240.433 56.085 239.653 56.085C238.899 56.0847 238.277 55.4912 238.243 54.7373L238.053 50.5381C237.611 51.5001 236.968 52.3907 236.119 53.209C235.046 54.2443 233.78 55.0884 232.323 55.7402C230.904 56.3538 229.466 56.6602 228.009 56.6602C225.555 56.6601 223.523 56.2188 221.912 55.3369C220.34 54.455 219.151 53.1135 218.346 51.3115C217.579 49.471 217.195 47.1315 217.195 44.2939V27.6133C217.196 26.8193 217.84 26.1758 218.634 26.1758C219.428 26.1759 220.071 26.8194 220.071 27.6133V44.1787C220.071 46.4026 220.359 48.2431 220.935 49.7002C221.51 51.119 222.391 52.174 223.58 52.8643C224.769 53.5544 226.264 53.8994 228.066 53.8994C229.485 53.8994 230.808 53.6499 232.035 53.1514C233.262 52.6146 234.336 51.9245 235.256 51.0811C236.176 50.1991 236.886 49.2019 237.385 48.0898C237.921 46.9397 238.189 45.7319 238.189 44.4668V27.6133C238.19 26.8193 238.834 26.1758 239.628 26.1758ZM261.517 25.543C263.587 25.543 265.447 25.888 267.096 26.5781C268.783 27.2683 270.202 28.2656 271.353 29.5693C272.503 30.8347 273.365 32.3494 273.94 34.1133C274.516 35.8388 274.765 37.7563 274.688 39.8652C274.656 40.7318 273.944 41.4178 273.077 41.418H250.135C250.194 43.8108 250.672 45.92 251.566 47.7451C252.525 49.6623 253.906 51.1578 255.708 52.2314C257.548 53.2666 259.792 53.7842 262.438 53.7842C263.856 53.7841 265.313 53.5539 266.809 53.0938C267.994 52.7289 269.301 52.0271 270.728 50.9873C271.358 50.5277 272.252 50.6467 272.7 51.2852C273.082 51.8291 273.013 52.5752 272.498 52.9951C271.861 53.5144 271.153 54.0079 270.375 54.4746C269.225 55.1265 267.939 55.6632 266.521 56.085C265.102 56.4683 263.568 56.6601 261.92 56.6602C259.044 56.6602 256.474 56.0078 254.212 54.7041C251.988 53.4004 250.243 51.5792 248.978 49.2402C247.712 46.9013 247.08 44.1789 247.08 41.0732C247.08 38.811 247.425 36.7401 248.115 34.8613C248.844 32.9824 249.841 31.3521 251.106 29.9717C252.372 28.553 253.887 27.4602 255.65 26.6934C257.452 25.9266 259.408 25.543 261.517 25.543ZM110.822 25.543C112.816 25.543 114.523 25.9843 115.941 26.8662C117.36 27.7482 118.434 29.1098 119.162 30.9502C119.929 32.7907 120.312 35.1295 120.312 37.9668V54.6475C120.312 55.4414 119.668 56.085 118.874 56.085C118.08 56.0848 117.437 55.4413 117.437 54.6475V38.082C117.437 35.8581 117.148 34.0369 116.573 32.6182C116.036 31.1611 115.213 30.0867 114.101 29.3965C113.027 28.6679 111.685 28.3037 110.074 28.3037C108.579 28.3037 107.217 28.5725 105.99 29.1094C104.763 29.6078 103.709 30.2979 102.827 31.1797C101.945 32.0616 101.254 33.0782 100.756 34.2285C100.258 35.3403 100.009 36.5288 100.009 37.7939V54.6475C100.009 55.4414 99.3643 56.085 98.5703 56.085C97.7764 56.0848 97.1331 55.4413 97.1328 54.6475V38.082C97.1328 35.8581 96.8446 34.0369 96.2695 32.6182C95.7327 31.1611 94.9088 30.0867 93.7969 29.3965C92.6849 28.6679 91.3234 28.3037 89.7129 28.3037C88.2558 28.3037 86.9136 28.5725 85.6865 29.1094C84.4596 29.6078 83.4053 30.2979 82.5234 31.1797C81.6415 32.0616 80.9506 33.0782 80.4521 34.2285C79.9538 35.3403 79.7051 36.5288 79.7051 37.7939V54.6475C79.7048 55.4414 79.0606 56.085 78.2666 56.085C77.4727 56.0848 76.8293 55.4413 76.8291 54.6475V27.584C76.8291 26.8066 77.459 26.176 78.2363 26.1758C78.992 26.1758 79.6134 26.7723 79.6436 27.5273L79.8066 31.6572C80.0841 31.0775 80.4139 30.5345 80.7979 30.0293C81.5647 29.0708 82.4465 28.2651 83.4434 27.6133C84.4786 26.9231 85.6099 26.4056 86.8369 26.0605C88.0639 25.7155 89.3677 25.543 90.748 25.543C92.2052 25.543 93.5281 25.7925 94.7168 26.291C95.9438 26.7895 96.998 27.6905 97.8799 28.9941C98.4684 29.8641 98.9709 30.9733 99.3887 32.3213C99.7586 31.549 100.252 30.8038 100.871 30.0869C101.6 29.205 102.463 28.438 103.46 27.7861C104.457 27.096 105.569 26.5592 106.796 26.1758C108.061 25.754 109.404 25.543 110.822 25.543ZM175.92 25.543C176.572 25.543 177.166 25.6008 177.703 25.7158C178.566 25.8311 179.078 26.6904 178.86 27.5332L178.8 27.7666C178.586 28.5936 177.684 29.0088 176.84 28.8789C176.341 28.8022 175.9 28.7637 175.517 28.7637C173.983 28.7637 172.641 29.0327 171.491 29.5693C170.379 30.1061 169.44 30.854 168.673 31.8125C167.944 32.7327 167.388 33.7871 167.005 34.9756C166.66 36.1643 166.486 37.4111 166.486 38.7148V54.6475C166.486 55.4414 165.843 56.085 165.049 56.085C164.255 56.085 163.612 55.4414 163.611 54.6475V27.5859C163.611 26.8071 164.243 26.1758 165.021 26.1758C165.776 26.176 166.397 26.771 166.43 27.5254L166.618 31.9072C167.02 30.989 167.552 30.1135 168.212 29.2812C169.094 28.1693 170.168 27.2683 171.434 26.5781C172.737 25.888 174.233 25.543 175.92 25.543ZM283.261 26.1758C284.055 26.1758 284.699 26.8193 284.699 27.6133V54.6475C284.699 55.4414 284.055 56.085 283.261 56.085C282.467 56.0848 281.823 55.4413 281.823 54.6475V27.6133C281.823 26.8194 282.467 26.1759 283.261 26.1758ZM140.982 28.4189C138.72 28.4189 136.706 28.9749 134.942 30.0869C133.217 31.1605 131.856 32.6562 130.859 34.5732C129.862 36.4522 129.363 38.6192 129.363 41.0732C129.363 43.4888 129.843 45.6551 130.802 47.5723C131.799 49.4894 133.159 51.0042 134.885 52.1162C136.649 53.2282 138.682 53.7842 140.982 53.7842C143.168 53.7841 145.123 53.2474 146.849 52.1738C148.612 51.0618 149.993 49.5664 150.99 47.6875C152.025 45.7703 152.543 43.5655 152.543 41.0732C152.543 38.6192 152.045 36.4522 151.048 34.5732C150.051 32.656 148.67 31.1606 146.906 30.0869C145.181 28.975 143.206 28.419 140.982 28.4189ZM194.455 28.4189C192.193 28.419 190.18 28.975 188.416 30.0869C186.69 31.1606 185.329 32.656 184.332 34.5732C183.335 36.4521 182.837 38.6192 182.837 41.0732C182.837 43.4887 183.316 45.6552 184.274 47.5723C185.271 49.4895 186.633 51.0042 188.358 52.1162C190.122 53.2282 192.155 53.7841 194.455 53.7842C196.679 53.7842 198.674 53.2475 200.438 52.1738C202.201 51.0619 203.6 49.5663 204.636 47.6875C205.671 45.7703 206.189 43.5655 206.189 41.0732C206.189 38.6192 205.671 36.4522 204.636 34.5732C203.639 32.6562 202.259 31.1605 200.495 30.0869C198.731 28.9749 196.717 28.4189 194.455 28.4189ZM27.3555 45.8262C28.0012 45.8262 28.5427 46.0453 28.9795 46.4844C29.4164 46.9235 29.6348 47.468 29.6348 48.1172C29.6348 48.7664 29.4164 49.3108 28.9795 49.75C28.5427 50.189 28.0012 50.4082 27.3555 50.4082C26.7098 50.4082 26.1683 50.189 25.7314 49.75C25.2946 49.3108 25.0752 48.7664 25.0752 48.1172C25.0752 47.468 25.2946 46.9235 25.7314 46.4844C26.1683 46.0454 26.7098 45.8262 27.3555 45.8262ZM36.4736 45.8262C37.1194 45.8262 37.6608 46.0454 38.0977 46.4844C38.5345 46.9235 38.7529 47.468 38.7529 48.1172C38.7529 48.7664 38.5345 49.3108 38.0977 49.75C37.6608 50.189 37.1194 50.4082 36.4736 50.4082C35.8279 50.4082 35.2864 50.189 34.8496 49.75C34.4127 49.3108 34.1943 48.7664 34.1943 48.1172C34.1943 47.468 34.4127 46.9235 34.8496 46.4844C35.2864 46.0454 35.8279 45.8262 36.4736 45.8262ZM45.5918 45.8262C46.2377 45.8262 46.7799 46.0452 47.2168 46.4844C47.6536 46.9235 47.8721 47.468 47.8721 48.1172C47.8721 48.7663 47.6536 49.3109 47.2168 49.75C46.7799 50.1892 46.2377 50.4082 45.5918 50.4082C44.9461 50.4081 44.4046 50.1891 43.9678 49.75C43.5309 49.3108 43.3125 48.7664 43.3125 48.1172C43.3125 47.468 43.5309 46.9235 43.9678 46.4844C44.4046 46.0453 44.9461 45.8262 45.5918 45.8262ZM27.3555 36.6611C28.0012 36.6612 28.5427 36.8803 28.9795 37.3193C29.4164 37.7585 29.6348 38.303 29.6348 38.9521C29.6347 39.6013 29.4164 40.1458 28.9795 40.585C28.5427 41.024 28.0011 41.2431 27.3555 41.2432C26.7098 41.2432 26.1683 41.0239 25.7314 40.585C25.2946 40.1458 25.0752 39.6013 25.0752 38.9521C25.0752 38.303 25.2946 37.7585 25.7314 37.3193C26.1683 36.8803 26.7097 36.6611 27.3555 36.6611ZM36.4736 36.6611C37.1194 36.6611 37.6608 36.8803 38.0977 37.3193C38.5345 37.7585 38.7529 38.303 38.7529 38.9521C38.7529 39.6013 38.5345 40.1458 38.0977 40.585C37.6608 41.0239 37.1193 41.2432 36.4736 41.2432C35.8279 41.2432 35.2864 41.0239 34.8496 40.585C34.4128 40.1458 34.1944 39.6013 34.1943 38.9521C34.1943 38.303 34.4127 37.7585 34.8496 37.3193C35.2865 36.8803 35.8279 36.6611 36.4736 36.6611ZM45.5918 36.6611C46.2377 36.6611 46.7799 36.8801 47.2168 37.3193C47.6536 37.7585 47.8721 38.303 47.8721 38.9521C47.872 39.6013 47.6537 40.1458 47.2168 40.585C46.7799 41.0242 46.2377 41.2432 45.5918 41.2432C44.9462 41.2431 44.4046 41.024 43.9678 40.585C43.5309 40.1458 43.3125 39.6013 43.3125 38.9521C43.3125 38.303 43.5309 37.7585 43.9678 37.3193C44.4046 36.8802 44.9461 36.6612 45.5918 36.6611ZM261.459 28.4189C259.274 28.419 257.318 28.898 255.593 29.8564C253.906 30.8151 252.563 32.2151 251.566 34.0557C250.869 35.3945 250.426 36.9669 250.236 38.7725H271.812V38.4268C271.812 36.893 271.429 35.3589 270.662 33.8252C269.934 32.2916 268.802 31.0069 267.269 29.9717C265.735 28.9364 263.798 28.4189 261.459 28.4189ZM283.261 14.7295C284.104 14.7295 284.757 14.9598 285.217 15.4199C285.677 15.8801 285.907 16.5131 285.907 17.3184C285.907 18.085 285.677 18.7174 285.217 19.2158C284.757 19.676 284.104 19.9062 283.261 19.9062C282.417 19.9062 281.766 19.6759 281.306 19.2158C280.846 18.7557 280.615 18.1234 280.615 17.3184C280.615 16.5515 280.846 15.9377 281.306 15.4775C281.766 14.9792 282.417 14.7296 283.261 14.7295Z" fill="white"/>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problema">O Problema</a></li>
+    <li><a href="#jornada">Jornada</a></li>
+    <li><a href="#modulos">Módulos</a></li>
+    <li><a href="#planos">Planos</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-outline">Agendar Demo</a>
+    <a href="#" class="btn-primary"><span>Começar grátis</span></a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-inner container">
+    <div class="hero-content">
+      <div class="hero-tag reveal">SaaS · Beleza &amp; Estética</div>
+      <h1 class="hero-headline reveal" style="transition-delay:0.1s">
+        Seu salão atende,<br>
+        agenda e recebe.<br>
+        <em>Mesmo quando<br>você está dormindo.</em>
+      </h1>
+      <p class="hero-sub reveal" style="transition-delay:0.2s">
+        Automação completa via WhatsApp — do agendamento ao pagamento, sem interferência humana.
+      </p>
+      <div class="hero-ctas reveal" style="transition-delay:0.3s">
+        <a href="#" class="btn-primary"><span>Começar grátis</span></a>
+        <a href="#" class="btn-outline">Ver demonstração</a>
+      </div>
+      <div class="hero-metrics reveal" style="transition-delay:0.4s">
+        <div>
+          <div class="metric-num">3k+</div>
+          <div class="metric-label">Salões ativos</div>
+        </div>
+        <div>
+          <div class="metric-num">92%</div>
+          <div class="metric-label">Agendamentos automáticos</div>
+        </div>
+        <div>
+          <div class="metric-num">40%</div>
+          <div class="metric-label">Menos faltas</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal-right" style="transition-delay:0.2s">
+      <div style="position:relative;display:inline-block;">
+        <div class="hero-float top-right reveal" style="transition-delay:0.6s;">
+          <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.2rem;">
+            <span class="float-dot"></span>
+            <span style="font-size:0.65rem;color:var(--gray-400);letter-spacing:0.05em;">Novo agendamento</span>
+          </div>
+          <div class="float-num">23:47</div>
+          <div class="float-label">sem intervenção humana</div>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-header">
+            <div class="phone-avatar">SX</div>
+            <div>
+              <div class="phone-contact">Salão Exemplo</div>
+              <div class="phone-status">● online</div>
+            </div>
+          </div>
+          <div class="phone-chat" id="phone-chat">
+            <div class="bubble them">
+              Olá! Bem-vinda ao Salão X. Vamos agendar seu horário? 💇‍♀️
+              <div class="bubble-time">23:47</div>
+            </div>
+            <div class="bubble me">
+              Oi! Quero corte + escova
+              <div class="bubble-time">23:47</div>
+            </div>
+            <div class="bubble them">
+              Ótimo! Selecione a profissional:<br>1. Ana — amanhã 10h ou 14h<br>2. Carol — amanhã 11h
+              <div class="bubble-time">23:48</div>
+            </div>
+            <div class="bubble me">
+              Ana, 10h
+              <div class="bubble-time">23:48</div>
+            </div>
+            <div class="bubble them">
+              Perfeito! ✓ Agendamento confirmado.<br><br>
+              <strong>Corte + Escova — Ana</strong><br>
+              Amanhã, 10h00 · R$ 120<br><br>
+              Pagar agora via PIX?
+              <div class="bubble-time">23:48</div>
+            </div>
+            <div class="bubble me">
+              Sim, pagar agora!
+              <div class="bubble-time">23:49</div>
+            </div>
+            <div class="bubble system">
+              ✓ Pagamento confirmado · R$ 120,00
+            </div>
+          </div>
+          <div class="phone-input-bar">
+            <span>Mensagem</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--gray-600)"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+          </div>
+        </div>
+
+        <div class="hero-float bottom-left reveal" style="transition-delay:0.7s;">
+          <div class="float-num" style="color:var(--white);">R$50M</div>
+          <div class="float-label">em comandas processadas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-line">
+    <span>scroll</span>
+    <div class="scroll-line-bar"></div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section id="problema">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="section-label reveal" style="color:var(--gray-600);">O Diagnóstico</div>
+    <h2 class="reveal" style="transition-delay:0.1s;max-width:700px;">Como você ainda<br>cuida do seu salão?</h2>
+    <p class="reveal" style="transition-delay:0.2s;margin-top:1rem;max-width:520px;color:var(--gray-600);">Cada problema abaixo custa tempo, dinheiro e clientes. A Marquei elimina todos.</p>
+
+    <div class="problem-grid" style="margin-top:4rem;">
+      <div class="problem-item reveal" style="transition-delay:0.1s;">
+        <div class="problem-num">01</div>
+        <div class="problem-text">Recepcionista respondendo WhatsApp às 23h</div>
+        <div class="problem-sub">Pagando hora extra por algo que poderia ser automático</div>
+      </div>
+      <div class="problem-item reveal" style="transition-delay:0.15s;">
+        <div class="problem-num">02</div>
+        <div class="problem-text">Cliente some após o primeiro atendimento</div>
+        <div class="problem-sub">Sem retenção, sem follow-up, sem retorno garantido</div>
+      </div>
+      <div class="problem-item reveal" style="transition-delay:0.2s;">
+        <div class="problem-num">03</div>
+        <div class="problem-text">Caixa no Excel, comissão no papel</div>
+        <div class="problem-sub">Dado impreciso leva a decisão errada</div>
+      </div>
+      <div class="problem-item reveal" style="transition-delay:0.25s;">
+        <div class="problem-num">04</div>
+        <div class="problem-text">Não sabe quais profissionais rendem mais</div>
+        <div class="problem-sub">Gestão às cegas, sem métricas reais</div>
+      </div>
+      <div class="problem-item reveal" style="transition-delay:0.3s;">
+        <div class="problem-num">05</div>
+        <div class="problem-text">Esquece de cobrar, confirmar, lembrar</div>
+        <div class="problem-sub">Faltas acumulam, receita escorrega</div>
+      </div>
+      <div class="problem-item reveal" style="transition-delay:0.35s;">
+        <div class="problem-num">06</div>
+        <div class="problem-text">Sistema antigo, complexo, caro e sem suporte</div>
+        <div class="problem-sub">Paga por tudo, usa só 20% das funções</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JORNADA -->
+<section id="jornada">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="jornada-intro">
+      <div class="section-label reveal">O Diferencial</div>
+      <h2 class="reveal" style="transition-delay:0.1s;">
+        Jornada 100% automática<br>
+        <span style="color:var(--gray-600);">do primeiro "oi" ao pagamento</span>
+      </h2>
+      <p class="reveal" style="transition-delay:0.2s;margin-top:1.5rem;font-size:1rem;">
+        A Marquei conversa com o cliente por você. Você só é avisado quando importa.
+      </p>
+    </div>
+
+    <div class="jornada-steps" id="jornada-steps">
+      <div class="jornada-line"></div>
+
+      <div class="step" data-step="0">
+        <div class="step-num-wrap">
+          <div class="step-num">1</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Entrada</div>
+          <div class="step-title">Descoberta e primeiro contato</div>
+          <div class="step-desc">O cliente envia mensagem ou clica no link de agendamento do salão. A Marquei assume imediatamente.</div>
+          <div class="step-bubble-wrap">
+            <div class="step-bubble">Olá! Bem-vinda ao Salão X. Vamos agendar seu horário? 💇‍♀️</div>
+          </div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="1">
+        <div class="step-num-wrap">
+          <div class="step-num">2</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Catálogo</div>
+          <div class="step-title">Seleção de serviço</div>
+          <div class="step-desc">O bot apresenta serviços com preço e duração. O cliente escolhe. Nenhum humano envolvido.</div>
+          <div class="step-bubble-wrap">
+            <div class="step-bubble">✂️ Corte — R$ 80 · 45min<br>💆 Escova — R$ 60 · 40min<br>🎨 Coloração — R$ 180 · 2h</div>
+            <div class="step-bubble outgoing">1 e 2, por favor</div>
+          </div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="step-num-wrap">
+          <div class="step-num">3</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Agenda</div>
+          <div class="step-title">Profissional e horário em tempo real</div>
+          <div class="step-desc">O sistema consulta a agenda e oferece slots disponíveis por profissional. Confirmação instantânea.</div>
+          <div class="step-bubble-wrap">
+            <div class="step-bubble">Ana: amanhã 10h, 14h, 16h<br>Carol: amanhã 11h, 15h</div>
+            <div class="step-bubble outgoing">Ana, 14h ✓</div>
+          </div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="step-num-wrap">
+          <div class="step-num">4</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">CRM</div>
+          <div class="step-title">Cadastro silencioso</div>
+          <div class="step-desc">Para novos clientes, o bot coleta dados de forma natural. CRM alimentado automaticamente. Anamnese via WhatsApp.</div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="step-num-wrap">
+          <div class="step-num">5</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Financeiro</div>
+          <div class="step-title">Pagamento antecipado</div>
+          <div class="step-desc">Link de pagamento direto na conversa. PIX, cartão ou pacote — tudo dentro do WhatsApp. Comanda aberta automaticamente.</div>
+          <div class="step-bubble-wrap">
+            <div class="step-bubble">💳 Pagar R$ 140 agora?<br>[PIX] [Cartão] [Pacote]</div>
+            <div class="step-bubble outgoing">PIX ✓</div>
+            <div class="step-bubble" style="font-size:0.7rem;opacity:0.8;">✅ Pagamento confirmado · R$ 140,00</div>
+          </div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="5">
+        <div class="step-num-wrap">
+          <div class="step-num">6</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Lembrete</div>
+          <div class="step-title">Confirmação 24h antes</div>
+          <div class="step-desc">Lembrete automático com opção de confirmar, reagendar ou cancelar. O cliente responde; o sistema processa.</div>
+          <div class="step-bubble-wrap">
+            <div class="step-bubble">⏰ Lembrete: amanhã 14h, Ana<br>[Confirmar] [Reagendar] [Cancelar]</div>
+            <div class="step-bubble outgoing">Confirmar ✓</div>
+          </div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="6">
+        <div class="step-num-wrap">
+          <div class="step-num">7</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Operação</div>
+          <div class="step-title">Atendimento e comanda</div>
+          <div class="step-desc">No dia, o profissional vê a comanda pré-preenchida. Adiciona extras. Comissão calculada ao finalizar.</div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="7">
+        <div class="step-num-wrap">
+          <div class="step-num">8</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Caixa</div>
+          <div class="step-title">Pagamento pós-atendimento</div>
+          <div class="step-desc">Link de cobrança via WhatsApp (se não pagou antes). Caixa atualizado, comissão lançada, nota fiscal emitida — tudo automático.</div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+      <div class="step" data-step="8">
+        <div class="step-num-wrap">
+          <div class="step-num">9</div>
+        </div>
+        <div class="step-body">
+          <div class="step-tag">Retenção</div>
+          <div class="step-title">Pós-atendimento e fidelização</div>
+          <div class="step-desc">48h depois: pesquisa de satisfação. Nota alta → pedido de avaliação no Google. Nota baixa → alerta para o gestor. Cupom automático para o próximo agendamento.</div>
+          <div class="step-bubble-wrap">
+            <div class="step-bubble">⭐ Como foi seu atendimento com Ana? (1–5)</div>
+            <div class="step-bubble outgoing">5 — amei! ✨</div>
+            <div class="step-bubble">Que ótimo! 🎉 Avalie no Google? + cupom R$20 para próxima visita</div>
+          </div>
+          <span class="auto-tag">automático</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MÓDULOS -->
+<section id="modulos">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="section-label reveal">Plataforma Completa</div>
+    <h2 class="reveal" style="transition-delay:0.1s;max-width:600px;">Tudo que seu salão precisa,<br>em um lugar só</h2>
+
+    <div class="modulos-grid">
+      <div class="modulo-card reveal">
+        <div class="modulo-icon">📅</div>
+        <div class="modulo-name">Agenda Inteligente</div>
+        <div class="modulo-desc">Agendamento online, visão por profissional, bloqueios automáticos e gestão de disponibilidade em tempo real.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.05s;">
+        <div class="modulo-icon">🤖</div>
+        <div class="modulo-name">Bot de WhatsApp</div>
+        <div class="modulo-desc">Jornada completa sem humano, com IA conversacional. API oficial, número próprio, mensagens personalizadas.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.1s;">
+        <div class="modulo-icon">🧾</div>
+        <div class="modulo-name">Comanda Digital</div>
+        <div class="modulo-desc">Serviços, produtos e pacotes em segundos. Histórico completo, múltiplas formas de pagamento por comanda.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.15s;">
+        <div class="modulo-icon">👥</div>
+        <div class="modulo-name">CRM de Clientes</div>
+        <div class="modulo-desc">Histórico completo, anamnese, ranking de frequência, fichas personalizadas e segmentação avançada.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.2s;">
+        <div class="modulo-icon">💰</div>
+        <div class="modulo-name">Financeiro Completo</div>
+        <div class="modulo-desc">Caixa, fluxo de caixa, contas a pagar, DRE automático. Controle real do seu negócio, sem planilha.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.25s;">
+        <div class="modulo-icon">💸</div>
+        <div class="modulo-name">Comissões Automáticas</div>
+        <div class="modulo-desc">Regras por serviço, profissional ou categoria. Cálculo automático ao fechar a comanda.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.3s;">
+        <div class="modulo-icon">📦</div>
+        <div class="modulo-name">Estoque e Compras</div>
+        <div class="modulo-desc">Controle de entrada e saída, fornecedores, baixa automática por serviço e alertas de reposição.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.35s;">
+        <div class="modulo-icon">🎁</div>
+        <div class="modulo-name">Pacotes e Assinaturas</div>
+        <div class="modulo-desc">Clube de fidelidade, sessões pré-pagas, recorrência automática. Receita previsível e cliente fiel.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.4s;">
+        <div class="modulo-icon">📣</div>
+        <div class="modulo-name">Marketing Integrado</div>
+        <div class="modulo-desc">Campanhas, cupons, cashback, coleta de avaliações e NPS — tudo disparado automaticamente.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.45s;">
+        <div class="modulo-icon">📄</div>
+        <div class="modulo-name">Notas Fiscais</div>
+        <div class="modulo-desc">NFS-e e NFC-e emitidas automaticamente a cada transação. Conformidade fiscal sem esforço.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.5s;">
+        <div class="modulo-icon">📊</div>
+        <div class="modulo-name">Relatórios e Metas</div>
+        <div class="modulo-desc">Dashboard em tempo real, rankings de profissionais, mapa de calor de horários e taxa de retorno.</div>
+      </div>
+      <div class="modulo-card reveal" style="transition-delay:0.55s;">
+        <div class="modulo-icon">🏢</div>
+        <div class="modulo-name">Multi-estabelecimento</div>
+        <div class="modulo-desc">Gerencie várias unidades em uma só plataforma. Relatório consolidado ou por unidade.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section id="diferenciais">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="section-label reveal">Por que Marquei</div>
+    <h2 class="reveal" style="transition-delay:0.1s;color:var(--black);">O sistema construído<br>para quem opera, não<br>para quem demonstra.</h2>
+
+    <div class="dif-grid">
+      <div class="dif-list reveal">
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">Jornada 100% automatizada — humano só entra em exceções</div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">Multi-estabelecimento para quem tem mais de uma unidade</div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">Link de agendamento público com bot próprio e número dedicado</div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">Pagamentos integrados com conciliação automática e split</div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">Catálogo unificado de serviços, produtos e pacotes</div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">Tudo auditável: histórico de caixa, log financeiro, rastreabilidade total</div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-arrow">→</div>
+          <div class="dif-text">WhatsApp API oficial — sem risco de banimento, sem gambiarras</div>
+        </div>
+      </div>
+
+      <div class="dif-visual reveal-right" style="transition-delay:0.2s;">
+        <div class="dif-stat">
+          <div class="dif-stat-num">92%</div>
+          <div class="dif-stat-label">dos agendamentos feitos sem intervenção humana</div>
+        </div>
+        <div class="dif-stat">
+          <div class="dif-stat-num">40%</div>
+          <div class="dif-stat-label">menos faltas com lembretes automáticos</div>
+        </div>
+        <div class="dif-stat">
+          <div class="dif-stat-num">R$50M</div>
+          <div class="dif-stat-label">em comandas processadas na plataforma</div>
+        </div>
+        <div class="dif-stat">
+          <div class="dif-stat-num">3.000+</div>
+          <div class="dif-stat-label">salões ativos em todo o Brasil</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROVA SOCIAL -->
+<section id="prova">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="section-label reveal">Quem usa, aprova</div>
+    <h2 class="reveal" style="transition-delay:0.1s;max-width:600px;">Donos de salão que pararam de trabalhar <em style="font-style:italic;color:var(--gray-600);">às cegas</em></h2>
+
+    <div class="testimonials" style="margin-top:3rem;">
+      <div class="testimonial reveal">
+        <div class="test-quote">"Antes eu ficava respondendo WhatsApp até meia-noite. Hoje a Marquei faz isso por mim e eu durmo tranquila."</div>
+        <div class="test-author">Juliana M.</div>
+        <div class="test-salon">Studio JM Beleza · São Paulo</div>
+      </div>
+      <div class="testimonial reveal" style="transition-delay:0.1s;">
+        <div class="test-quote">"Minha taxa de retorno subiu 35% em três meses. O pós-venda automático fez toda a diferença. Clientes voltam sem eu precisar ligar."</div>
+        <div class="test-author">Roberto S.</div>
+        <div class="test-salon">Barbearia RS Premium · Rio de Janeiro</div>
+      </div>
+      <div class="testimonial reveal" style="transition-delay:0.2s;">
+        <div class="test-quote">"O financeiro estava sempre bagunçado. Hoje tenho DRE em tempo real, sei exatamente o que cada profissional rende. É outro nível."</div>
+        <div class="test-author">Camila T.</div>
+        <div class="test-salon">Clínica Estética Vida · Belo Horizonte</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box reveal">
+        <div class="stat-big">3k+</div>
+        <div class="stat-desc">Salões ativos no Brasil</div>
+      </div>
+      <div class="stat-box reveal" style="transition-delay:0.1s;">
+        <div class="stat-big">R$50M</div>
+        <div class="stat-desc">Em comandas processadas</div>
+      </div>
+      <div class="stat-box reveal" style="transition-delay:0.2s;">
+        <div class="stat-big">92%</div>
+        <div class="stat-desc">Agendamentos sem intervenção humana</div>
+      </div>
+      <div class="stat-box reveal" style="transition-delay:0.3s;">
+        <div class="stat-big">40%</div>
+        <div class="stat-desc">Menos faltas com lembretes automáticos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANOS -->
+<section id="planos">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="section-label reveal">Planos</div>
+    <h2 class="reveal" style="transition-delay:0.1s;">Simples de entender.<br>Fácil de justificar.</h2>
+    <p class="reveal" style="transition-delay:0.2s;margin-top:1rem;">14 dias grátis, sem cartão de crédito. Cancele quando quiser.</p>
+
+    <div class="plans-grid" style="margin-top:4rem;">
+      <div class="plan-card reveal">
+        <div class="plan-name">Essencial</div>
+        <div class="plan-price"><strong>R$149</strong>/mês · por unidade</div>
+        <ul class="plan-features">
+          <li>Agenda online</li>
+          <li>Comanda digital</li>
+          <li>CRM básico</li>
+          <li>Financeiro simples</li>
+          <li>Lembretes por WhatsApp (manual)</li>
+          <li>Até 3 profissionais</li>
+          <li>Suporte por e-mail</li>
+        </ul>
+        <a href="#" class="plan-cta">Começar grátis</a>
+      </div>
+
+      <div class="plan-card featured reveal" style="transition-delay:0.1s;">
+        <div class="plan-featured-tag">Mais popular</div>
+        <div class="plan-name">Profissional</div>
+        <div class="plan-price"><strong>R$349</strong>/mês · por unidade</div>
+        <ul class="plan-features">
+          <li>Tudo do Essencial</li>
+          <li>Bot de WhatsApp completo</li>
+          <li>Jornada 100% automatizada</li>
+          <li>Pagamentos integrados (PIX + cartão)</li>
+          <li>Comissões automáticas</li>
+          <li>Estoque e compras</li>
+          <li>Pacotes e assinaturas</li>
+          <li>Marketing e NPS</li>
+          <li>Notas fiscais automáticas</li>
+          <li>Relatórios avançados</li>
+          <li>Profissionais ilimitados</li>
+          <li>Suporte prioritário</li>
+        </ul>
+        <a href="#" class="plan-cta">Começar grátis</a>
+      </div>
+
+      <div class="plan-card reveal" style="transition-delay:0.2s;">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price"><strong>Sob consulta</strong> · múltiplas unidades</div>
+        <ul class="plan-features">
+          <li>Tudo do Profissional</li>
+          <li>Multi-estabelecimento</li>
+          <li>Dashboard consolidado</li>
+          <li>Integrações customizadas</li>
+          <li>SLA garantido</li>
+          <li>Onboarding dedicado</li>
+          <li>Gerente de conta exclusivo</li>
+        </ul>
+        <a href="#" class="plan-cta">Falar com vendas</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container" style="padding:8rem 2rem;">
+    <div class="section-label reveal">Dúvidas Frequentes</div>
+    <h2 class="reveal" style="transition-delay:0.1s;max-width:500px;">Respostas diretas,<br>sem enrolação</h2>
+
+    <div class="faq-grid" style="margin-top:4rem;">
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          O bot responde qualquer mensagem do cliente?
+        </div>
+        <div class="faq-a">O bot atende toda a jornada de agendamento: seleção de serviço, profissional, horário, pagamento, lembretes e pós-atendimento. Mensagens fora desse fluxo podem ser encaminhadas para um humano.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.05s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          Preciso de número de WhatsApp Business separado?
+        </div>
+        <div class="faq-a">Sim, a Marquei usa a API oficial do WhatsApp, que requer um número dedicado. Te ajudamos a configurar do zero ou a migrar seu número atual.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.1s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          O cliente pode reagendar pelo WhatsApp?
+        </div>
+        <div class="faq-a">Sim. O cliente responde ao lembrete ou inicia uma nova conversa e o bot conduz o reagendamento completo — sem nenhum humano envolvido.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.15s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          Funciona com WhatsApp oficial (API)?
+        </div>
+        <div class="faq-a">Sim. A Marquei usa exclusivamente a API oficial do Meta. Não usamos automações não-oficiais que podem banir seu número.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.2s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          Posso customizar as mensagens do bot?
+        </div>
+        <div class="faq-a">Completamente. Nome do salão, tom de voz, emojis, horário de atendimento, serviços exibidos — tudo configurável no painel sem precisar de código.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.25s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          Tem app mobile para os profissionais?
+        </div>
+        <div class="faq-a">Sim. Os profissionais têm acesso via app mobile (iOS e Android) para ver sua agenda, abrir comandas e acompanhar comissões em tempo real.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.3s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          Posso migrar meu histórico de outro sistema?
+        </div>
+        <div class="faq-a">Sim. Oferecemos migração assistida de clientes, histórico e configurações dos principais sistemas do mercado. Nossa equipe cuida de tudo.</div>
+      </div>
+      <div class="faq-item reveal" style="transition-delay:0.35s;">
+        <div class="faq-q">
+          <span class="faq-toggle">+</span>
+          O bot de WhatsApp está em qual plano?
+        </div>
+        <div class="faq-a">A jornada automatizada completa via WhatsApp está disponível a partir do plano Profissional. O plano Essencial inclui envio manual de mensagens.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section id="cta-final">
+  <div class="cta-final-inner">
+    <div class="section-label reveal" style="justify-content:center;color:var(--gray-600);">Comece agora</div>
+    <h2 class="reveal" style="transition-delay:0.1s;">Enquanto você descansa,<br>a Marquei está agendando.</h2>
+    <p class="reveal" style="transition-delay:0.2s;">14 dias grátis. Sem cartão. Sem compromisso.</p>
+    <div class="cta-final-btns reveal" style="transition-delay:0.3s;">
+      <a href="#" class="btn-primary-dark">Começar grátis agora</a>
+      <a href="#" class="btn-outline-dark">Agendar demonstração</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">
+        <svg width="286" height="69" viewBox="0 0 286 69" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:22px;width:auto;">
+          <path d="M30.7744 0C30.8293 5.8688 34.257 10.9912 39.1963 13.4111C39.677 13.6466 40.2108 13.748 40.7461 13.748H50.4307C51.5351 13.748 52.4305 12.8525 52.4307 11.748V10.3105C52.4308 9.6781 52.9411 9.16526 53.5703 9.16504C54.1997 9.16504 54.7108 9.67796 54.7109 10.3105V11.748C54.7111 12.8525 55.6173 13.7253 56.6953 13.9658C60.7768 14.8765 63.8291 18.5365 63.8291 22.9131V59.5732C63.8291 64.6349 59.7466 68.739 54.7109 68.7393H18.2373C13.2014 68.7393 9.11816 64.635 9.11816 59.5732V42.25C9.11816 41.6174 8.97963 40.9859 8.6416 40.4512C6.81579 37.5627 3.62463 35.6157 0 35.5146C3.62139 35.5146 6.81125 33.6266 8.63672 30.7686C8.97887 30.2329 9.11814 29.5985 9.11816 28.9629V22.9131C9.11816 17.8513 13.2014 13.748 18.2373 13.748H20.8594C21.3912 13.748 21.9211 13.6475 22.3994 13.415C27.265 11.0497 30.654 6.08703 30.7686 0.298828L30.7744 0ZM194.053 25.543C195.586 25.543 197.043 25.7733 198.424 26.2334C199.804 26.6935 201.051 27.3449 202.163 28.1885C203.275 28.9937 204.234 29.9525 205.039 31.0645C205.296 31.419 205.526 31.7851 205.736 32.1592L205.906 27.5859C205.935 26.7988 206.582 26.1759 207.37 26.1758C208.179 26.1758 208.835 26.8318 208.835 27.6406V67.3008C208.835 68.0949 208.191 68.7393 207.396 68.7393C206.603 68.739 205.959 68.0948 205.959 67.3008V49.5801C205.695 50.0945 205.39 50.5958 205.039 51.0811C204.234 52.1931 203.275 53.1711 202.163 54.0146C201.051 54.8582 199.804 55.5096 198.424 55.9697C197.043 56.4298 195.586 56.6602 194.053 56.6602C191.33 56.6601 188.895 55.9894 186.748 54.6475C184.601 53.3054 182.894 51.4641 181.629 49.125C180.402 46.786 179.788 44.1207 179.788 41.1299C179.788 38.1009 180.421 35.417 181.687 33.0781C182.99 30.7391 184.716 28.8987 186.863 27.5566C189.011 26.2146 191.407 25.543 194.053 25.543ZM18.2373 16.0391C14.4603 16.0391 11.3984 19.1167 11.3984 22.9131V28.8955C11.3985 29.5271 11.5359 30.1573 11.873 30.6914C13.6973 33.581 16.8891 35.5146 20.5166 35.5146L20.3301 35.5205C16.7686 35.619 13.6647 37.5174 11.876 40.3379C11.537 40.8725 11.3985 41.5037 11.3984 42.1367V59.5732C11.3984 63.3696 14.4603 66.4473 18.2373 66.4473H54.7109C58.4877 66.447 61.5498 63.3695 61.5498 59.5732V22.9131C61.5498 19.1169 58.4877 16.0393 54.7109 16.0391H40.8027C40.2742 16.0391 39.7476 16.1377 39.2715 16.3672C34.2797 18.7733 30.8312 23.8771 30.7744 29.7871C30.6541 23.8618 27.1094 18.7665 22.0625 16.3623C21.5887 16.1366 21.0658 16.0391 20.541 16.0391H18.2373ZM140.579 25.543C142.113 25.543 143.571 25.7733 144.951 26.2334C146.331 26.6935 147.578 27.345 148.689 28.1885C149.801 28.9937 150.76 29.9525 151.565 31.0645C151.801 31.3894 152.014 31.7241 152.21 32.0654L152.378 27.5293C152.406 26.7738 153.027 26.1758 153.783 26.1758C154.56 26.1759 155.188 26.8056 155.188 27.582V54.6475C155.188 55.4414 154.545 56.085 153.751 56.085C152.957 56.085 152.314 55.4414 152.313 54.6475V49.9033C152.091 50.3046 151.843 50.698 151.565 51.0811C150.76 52.1931 149.801 53.1711 148.689 54.0146C147.578 54.8581 146.331 55.5096 144.951 55.9697C143.571 56.4299 142.113 56.6602 140.579 56.6602C137.857 56.6601 135.422 55.9895 133.274 54.6475C131.127 53.3054 129.421 51.4641 128.155 49.125C126.928 46.786 126.315 44.1206 126.315 41.1299C126.315 38.1009 126.948 35.417 128.213 33.0781C129.517 30.7392 131.242 28.8987 133.39 27.5566C135.537 26.2146 137.933 25.543 140.579 25.543ZM239.628 26.1758C240.422 26.176 241.065 26.8195 241.065 27.6133V54.6729C241.065 55.4526 240.433 56.085 239.653 56.085C238.899 56.0847 238.277 55.4912 238.243 54.7373L238.053 50.5381C237.611 51.5001 236.968 52.3907 236.119 53.209C235.046 54.2443 233.78 55.0884 232.323 55.7402C230.904 56.3538 229.466 56.6602 228.009 56.6602C225.555 56.6601 223.523 56.2188 221.912 55.3369C220.34 54.455 219.151 53.1135 218.346 51.3115C217.579 49.471 217.195 47.1315 217.195 44.2939V27.6133C217.196 26.8193 217.84 26.1758 218.634 26.1758C219.428 26.1759 220.071 26.8194 220.071 27.6133V44.1787C220.071 46.4026 220.359 48.2431 220.935 49.7002C221.51 51.119 222.391 52.174 223.58 52.8643C224.769 53.5544 226.264 53.8994 228.066 53.8994C229.485 53.8994 230.808 53.6499 232.035 53.1514C233.262 52.6146 234.336 51.9245 235.256 51.0811C236.176 50.1991 236.886 49.2019 237.385 48.0898C237.921 46.9397 238.189 45.7319 238.189 44.4668V27.6133C238.19 26.8193 238.834 26.1758 239.628 26.1758ZM261.517 25.543C263.587 25.543 265.447 25.888 267.096 26.5781C268.783 27.2683 270.202 28.2656 271.353 29.5693C272.503 30.8347 273.365 32.3494 273.94 34.1133C274.516 35.8388 274.765 37.7563 274.688 39.8652C274.656 40.7318 273.944 41.4178 273.077 41.418H250.135C250.194 43.8108 250.672 45.92 251.566 47.7451C252.525 49.6623 253.906 51.1578 255.708 52.2314C257.548 53.2666 259.792 53.7842 262.438 53.7842C263.856 53.7841 265.313 53.5539 266.809 53.0938C267.994 52.7289 269.301 52.0271 270.728 50.9873C271.358 50.5277 272.252 50.6467 272.7 51.2852C273.082 51.8291 273.013 52.5752 272.498 52.9951C271.861 53.5144 271.153 54.0079 270.375 54.4746C269.225 55.1265 267.939 55.6632 266.521 56.085C265.102 56.4683 263.568 56.6601 261.92 56.6602C259.044 56.6602 256.474 56.0078 254.212 54.7041C251.988 53.4004 250.243 51.5792 248.978 49.2402C247.712 46.9013 247.08 44.1789 247.08 41.0732C247.08 38.811 247.425 36.7401 248.115 34.8613C248.844 32.9824 249.841 31.3521 251.106 29.9717C252.372 28.553 253.887 27.4602 255.65 26.6934C257.452 25.9266 259.408 25.543 261.517 25.543ZM110.822 25.543C112.816 25.543 114.523 25.9843 115.941 26.8662C117.36 27.7482 118.434 29.1098 119.162 30.9502C119.929 32.7907 120.312 35.1295 120.312 37.9668V54.6475C120.312 55.4414 119.668 56.085 118.874 56.085C118.08 56.0848 117.437 55.4413 117.437 54.6475V38.082C117.437 35.8581 117.148 34.0369 116.573 32.6182C116.036 31.1611 115.213 30.0867 114.101 29.3965C113.027 28.6679 111.685 28.3037 110.074 28.3037C108.579 28.3037 107.217 28.5725 105.99 29.1094C104.763 29.6078 103.709 30.2979 102.827 31.1797C101.945 32.0616 101.254 33.0782 100.756 34.2285C100.258 35.3403 100.009 36.5288 100.009 37.7939V54.6475C100.009 55.4414 99.3643 56.085 98.5703 56.085C97.7764 56.0848 97.1331 55.4413 97.1328 54.6475V38.082C97.1328 35.8581 96.8446 34.0369 96.2695 32.6182C95.7327 31.1611 94.9088 30.0867 93.7969 29.3965C92.6849 28.6679 91.3234 28.3037 89.7129 28.3037C88.2558 28.3037 86.9136 28.5725 85.6865 29.1094C84.4596 29.6078 83.4053 30.2979 82.5234 31.1797C81.6415 32.0616 80.9506 33.0782 80.4521 34.2285C79.9538 35.3403 79.7051 36.5288 79.7051 37.7939V54.6475C79.7048 55.4414 79.0606 56.085 78.2666 56.085C77.4727 56.0848 76.8293 55.4413 76.8291 54.6475V27.584C76.8291 26.8066 77.459 26.176 78.2363 26.1758C78.992 26.1758 79.6134 26.7723 79.6436 27.5273L79.8066 31.6572C80.0841 31.0775 80.4139 30.5345 80.7979 30.0293C81.5647 29.0708 82.4465 28.2651 83.4434 27.6133C84.4786 26.9231 85.6099 26.4056 86.8369 26.0605C88.0639 25.7155 89.3677 25.543 90.748 25.543C92.2052 25.543 93.5281 25.7925 94.7168 26.291C95.9438 26.7895 96.998 27.6905 97.8799 28.9941C98.4684 29.8641 98.9709 30.9733 99.3887 32.3213C99.7586 31.549 100.252 30.8038 100.871 30.0869C101.6 29.205 102.463 28.438 103.46 27.7861C104.457 27.096 105.569 26.5592 106.796 26.1758C108.061 25.754 109.404 25.543 110.822 25.543ZM175.92 25.543C176.572 25.543 177.166 25.6008 177.703 25.7158C178.566 25.8311 179.078 26.6904 178.86 27.5332L178.8 27.7666C178.586 28.5936 177.684 29.0088 176.84 28.8789C176.341 28.8022 175.9 28.7637 175.517 28.7637C173.983 28.7637 172.641 29.0327 171.491 29.5693C170.379 30.1061 169.44 30.854 168.673 31.8125C167.944 32.7327 167.388 33.7871 167.005 34.9756C166.66 36.1643 166.486 37.4111 166.486 38.7148V54.6475C166.486 55.4414 165.843 56.085 165.049 56.085C164.255 56.085 163.612 55.4414 163.611 54.6475V27.5859C163.611 26.8071 164.243 26.1758 165.021 26.1758C165.776 26.176 166.397 26.771 166.43 27.5254L166.618 31.9072C167.02 30.989 167.552 30.1135 168.212 29.2812C169.094 28.1693 170.168 27.2683 171.434 26.5781C172.737 25.888 174.233 25.543 175.92 25.543ZM283.261 26.1758C284.055 26.1758 284.699 26.8193 284.699 27.6133V54.6475C284.699 55.4414 284.055 56.085 283.261 56.085C282.467 56.0848 281.823 55.4413 281.823 54.6475V27.6133C281.823 26.8194 282.467 26.1759 283.261 26.1758ZM140.982 28.4189C138.72 28.4189 136.706 28.9749 134.942 30.0869C133.217 31.1605 131.856 32.6562 130.859 34.5732C129.862 36.4522 129.363 38.6192 129.363 41.0732C129.363 43.4888 129.843 45.6551 130.802 47.5723C131.799 49.4894 133.159 51.0042 134.885 52.1162C136.649 53.2282 138.682 53.7842 140.982 53.7842C143.168 53.7841 145.123 53.2474 146.849 52.1738C148.612 51.0618 149.993 49.5664 150.99 47.6875C152.025 45.7703 152.543 43.5655 152.543 41.0732C152.543 38.6192 152.045 36.4522 151.048 34.5732C150.051 32.656 148.67 31.1606 146.906 30.0869C145.181 28.975 143.206 28.419 140.982 28.4189ZM194.455 28.4189C192.193 28.419 190.18 28.975 188.416 30.0869C186.69 31.1606 185.329 32.656 184.332 34.5732C183.335 36.4521 182.837 38.6192 182.837 41.0732C182.837 43.4887 183.316 45.6552 184.274 47.5723C185.271 49.4895 186.633 51.0042 188.358 52.1162C190.122 53.2282 192.155 53.7841 194.455 53.7842C196.679 53.7842 198.674 53.2475 200.438 52.1738C202.201 51.0619 203.6 49.5663 204.636 47.6875C205.671 45.7703 206.189 43.5655 206.189 41.0732C206.189 38.6192 205.671 36.4522 204.636 34.5732C203.639 32.6562 202.259 31.1605 200.495 30.0869C198.731 28.9749 196.717 28.4189 194.455 28.4189ZM27.3555 45.8262C28.0012 45.8262 28.5427 46.0453 28.9795 46.4844C29.4164 46.9235 29.6348 47.468 29.6348 48.1172C29.6348 48.7664 29.4164 49.3108 28.9795 49.75C28.5427 50.189 28.0012 50.4082 27.3555 50.4082C26.7098 50.4082 26.1683 50.189 25.7314 49.75C25.2946 49.3108 25.0752 48.7664 25.0752 48.1172C25.0752 47.468 25.2946 46.9235 25.7314 46.4844C26.1683 46.0454 26.7098 45.8262 27.3555 45.8262ZM36.4736 45.8262C37.1194 45.8262 37.6608 46.0454 38.0977 46.4844C38.5345 46.9235 38.7529 47.468 38.7529 48.1172C38.7529 48.7664 38.5345 49.3108 38.0977 49.75C37.6608 50.189 37.1194 50.4082 36.4736 50.4082C35.8279 50.4082 35.2864 50.189 34.8496 49.75C34.4127 49.3108 34.1943 48.7664 34.1943 48.1172C34.1943 47.468 34.4127 46.9235 34.8496 46.4844C35.2864 46.0454 35.8279 45.8262 36.4736 45.8262ZM45.5918 45.8262C46.2377 45.8262 46.7799 46.0452 47.2168 46.4844C47.6536 46.9235 47.8721 47.468 47.8721 48.1172C47.8721 48.7663 47.6536 49.3109 47.2168 49.75C46.7799 50.1892 46.2377 50.4082 45.5918 50.4082C44.9461 50.4081 44.4046 50.1891 43.9678 49.75C43.5309 49.3108 43.3125 48.7664 43.3125 48.1172C43.3125 47.468 43.5309 46.9235 43.9678 46.4844C44.4046 46.0453 44.9461 45.8262 45.5918 45.8262ZM27.3555 36.6611C28.0012 36.6612 28.5427 36.8803 28.9795 37.3193C29.4164 37.7585 29.6348 38.303 29.6348 38.9521C29.6347 39.6013 29.4164 40.1458 28.9795 40.585C28.5427 41.024 28.0011 41.2431 27.3555 41.2432C26.7098 41.2432 26.1683 41.0239 25.7314 40.585C25.2946 40.1458 25.0752 39.6013 25.0752 38.9521C25.0752 38.303 25.2946 37.7585 25.7314 37.3193C26.1683 36.8803 26.7097 36.6611 27.3555 36.6611ZM36.4736 36.6611C37.1194 36.6611 37.6608 36.8803 38.0977 37.3193C38.5345 37.7585 38.7529 38.303 38.7529 38.9521C38.7529 39.6013 38.5345 40.1458 38.0977 40.585C37.6608 41.0239 37.1193 41.2432 36.4736 41.2432C35.8279 41.2432 35.2864 41.0239 34.8496 40.585C34.4128 40.1458 34.1944 39.6013 34.1943 38.9521C34.1943 38.303 34.4127 37.7585 34.8496 37.3193C35.2865 36.8803 35.8279 36.6611 36.4736 36.6611ZM45.5918 36.6611C46.2377 36.6611 46.7799 36.8801 47.2168 37.3193C47.6536 37.7585 47.8721 38.303 47.8721 38.9521C47.872 39.6013 47.6537 40.1458 47.2168 40.585C46.7799 41.0242 46.2377 41.2432 45.5918 41.2432C44.9462 41.2431 44.4046 41.024 43.9678 40.585C43.5309 40.1458 43.3125 39.6013 43.3125 38.9521C43.3125 38.303 43.5309 37.7585 43.9678 37.3193C44.4046 36.8802 44.9461 36.6612 45.5918 36.6611ZM261.459 28.4189C259.274 28.419 257.318 28.898 255.593 29.8564C253.906 30.8151 252.563 32.2151 251.566 34.0557C250.869 35.3945 250.426 36.9669 250.236 38.7725H271.812V38.4268C271.812 36.893 271.429 35.3589 270.662 33.8252C269.934 32.2916 268.802 31.0069 267.269 29.9717C265.735 28.9364 263.798 28.4189 261.459 28.4189ZM283.261 14.7295C284.104 14.7295 284.757 14.9598 285.217 15.4199C285.677 15.8801 285.907 16.5131 285.907 17.3184C285.907 18.085 285.677 18.7174 285.217 19.2158C284.757 19.676 284.104 19.9062 283.261 19.9062C282.417 19.9062 281.766 19.6759 281.306 19.2158C280.846 18.7557 280.615 18.1234 280.615 17.3184C280.615 16.5515 280.846 15.9377 281.306 15.4775C281.766 14.9792 282.417 14.7296 283.261 14.7295Z" fill="white"/>
+        </svg>
+      </div>
+      <div class="footer-tagline">SaaS de gestão completa para salões de beleza, barbearias e clínicas de estética.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Produto</h4>
+      <ul>
+        <li><a href="#">Funcionalidades</a></li>
+        <li><a href="#">Jornada WhatsApp</a></li>
+        <li><a href="#">Planos e preços</a></li>
+        <li><a href="#">Novidades</a></li>
+        <li><a href="#">API</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="#">Sobre a Marquei</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Carreiras</a></li>
+        <li><a href="#">Imprensa</a></li>
+        <li><a href="#">Contato</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Suporte</h4>
+      <ul>
+        <li><a href="#">Central de Ajuda</a></li>
+        <li><a href="#">Status do Sistema</a></li>
+        <li><a href="#">Termos de Uso</a></li>
+        <li><a href="#">Privacidade (LGPD)</a></li>
+        <li><a href="#">Migração de Dados</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Marquei Tecnologia LTDA · CNPJ 00.000.000/0001-00 · Todos os direitos reservados</div>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">YouTube</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // NAV scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // SCROLL REVEAL
+  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // JORNADA STEPS — activate sequentially as user scrolls
+  const steps = document.querySelectorAll('.step');
+  const stepObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = parseInt(entry.target.dataset.step);
+        // activate this and all previous
+        steps.forEach((s, i) => {
+          if (i <= idx) {
+            setTimeout(() => s.classList.add('active'), (i < idx ? 0 : 0));
+          }
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  steps.forEach(step => stepObserver.observe(step));
+
+  // FAQ TOGGLE
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
